@@ -1,5 +1,5 @@
 /* Service worker: guarda la app en el celular para que abra sin señal. */
-const VERSION = 'crm-v1';
+const VERSION = 'crm-v2';
 const BASE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN = [
   "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
@@ -20,7 +20,8 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
     await c.addAll(BASE);
-    await Promise.all(CDN.map(u => fetch(u, { mode: 'no-cors' }).then(r => c.put(u, r)).catch(() => {})));
+    // Con CORS (las fuentes de íconos lo necesitan); si no se puede, copia opaca
+    await Promise.all(CDN.map(u => fetch(u, { mode: 'cors' }).catch(() => fetch(u, { mode: 'no-cors' })).then(r => c.put(u, r)).catch(() => {})));
     self.skipWaiting();
   })());
 });
